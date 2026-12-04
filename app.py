@@ -405,6 +405,35 @@ Write the final answer:
 """
 
     return ask_ollama(prompt)
+    
+# ==================================================
+# AUTOMATIC CHART GENERATION
+# ==================================================
+
+def display_chart(result):
+
+    if result.empty:
+        return
+
+    numeric_columns = [
+        col for col in result.select_dtypes(include="number").columns
+        if not re.search(r"(^|_)id($|_)", col.lower())
+    ]
+
+    categorical_columns = result.select_dtypes(
+        exclude="number"
+    ).columns.tolist()
+
+    if numeric_columns and categorical_columns:
+
+        st.subheader("📊 Data Visualization")
+
+        st.bar_chart(
+            result,
+            x=categorical_columns[0],
+            y=numeric_columns[0],
+            use_container_width=True
+        )
 
 
 # ==================================================
@@ -474,6 +503,7 @@ def process_question(question):
                 )
 
             st.markdown(answer)
+            display_chart(result)
 
             st.caption(
                 f"{len(result)} records returned"
