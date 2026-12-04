@@ -6,6 +6,7 @@ import pandas as pd
 import re
 from pathlib import Path
 from urllib.parse import quote
+from google import genai
 
 # ==================================================
 # CONFIGURATION
@@ -189,33 +190,24 @@ def get_schema():
 
 
 # ==================================================
-# OLLAMA AI CONNECTION
+# GEMINI AI CONNECTION
 # ==================================================
 
 def ask_ollama(prompt):
 
-    response = requests.post(
-        OLLAMA_URL,
-        json={
-            "model": MODEL,
-            "messages": [
-                {
-                    "role": "user",
-                    "content": prompt
-                }
-            ],
-            "stream": False,
-            "options": {
-                "temperature": 0.1
-            }
-        },
-        timeout=180
+    client = genai.Client(
+        api_key=st.secrets["GEMINI_API_KEY"]
     )
 
-    response.raise_for_status()
+    response = client.models.generate_content(
+        model="gemini-2.5-flash",
+        contents=prompt,
+        config={
+            "temperature": 0.1
+        }
+    )
 
-    return response.json()["message"]["content"].strip()
-
+    return response.text.strip()
 
 # ==================================================
 # GENERATE SQL
@@ -520,32 +512,13 @@ def process_question(question):
                 "suggestions": suggestions,
                 "truncated": truncated
             })
-
-        except requests.exceptions.ConnectionError:
-
-            error_message = (
-                "Cannot connect to Ollama. "
-                "Please make sure Ollama is running."
-            )
-
+        except Exception as e:
+            error_message = f"Gemini AI Error: {e}"
             st.error(error_message)
-
             st.session_state.messages.append({
                 "role": "assistant",
                 "content": error_message
             })
-
-        except Exception as error:
-
-            error_message = f"Something went wrong: {error}"
-
-            st.error(error_message)
-
-            st.session_state.messages.append({
-                "role": "assistant",
-                "content": error_message
-            })
-
 
 # ==================================================
 # MAIN CHATBOT INTERFACE
