@@ -116,7 +116,7 @@ h1, h2, h3 {
 
 
 DB_PATH = Path(__file__).parent / "sales_company.db"
-MODEL = "gemini-2.5-flash"
+MODEL = "gemini-3.5-flash-lite"
 OLLAMA_URL = "http://localhost:11434/api/chat"
 
 MAX_ROWS = 200
@@ -200,7 +200,7 @@ def ask_ollama(prompt):
     )
 
     response = client.models.generate_content(
-        model="gemini-2.5-flash",
+        model="gemini-3.5-flash-lite",
         contents=prompt,
         config={
             "temperature": 0.1
