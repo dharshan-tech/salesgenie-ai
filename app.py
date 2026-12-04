@@ -115,7 +115,7 @@ h1, h2, h3 {
 
 
 DB_PATH = Path(__file__).parent / "sales_company.db"
-MODEL = "qwen2.5:3b"
+MODEL = "gemini-2.5-flash"
 OLLAMA_URL = "http://localhost:11434/api/chat"
 
 MAX_ROWS = 200
